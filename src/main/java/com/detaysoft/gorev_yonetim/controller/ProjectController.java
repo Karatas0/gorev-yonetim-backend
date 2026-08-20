@@ -25,7 +25,7 @@ public class ProjectController {
 
     @GetMapping
     public ResponseEntity<List<ProjectResponseDto>> getAllProjects() {
-        return ResponseEntity.ok(projectService.getAllProjects());
+        return ResponseEntity.ok(projectService.getProjectsForCurrentUser());
     }
 
     @GetMapping("/{id}")

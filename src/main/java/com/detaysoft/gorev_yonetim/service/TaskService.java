@@ -12,6 +12,7 @@ import java.util.List;
 public interface TaskService {
     TaskResponseDto createTask(TaskRequestDto requestDto);
     List<TaskResponseDto> getAllTasks();
+    List<TaskResponseDto> getTasksForCurrentUser();
     Page<TaskResponseDto> getAllTasksPageable(Pageable pageable);
     Page<TaskResponseDto> getTasksByStatus(TaskStatus status, Pageable pageable);
     Page<TaskResponseDto> getTasksByPriority(TaskPriority priority, Pageable pageable);

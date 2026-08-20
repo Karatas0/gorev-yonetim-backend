@@ -25,7 +25,12 @@ public class AuthController {
                 new UsernamePasswordAuthenticationToken(requestDto.getEmail(), requestDto.getPassword())
         );
 
-        String token = jwtUtil.generateToken(requestDto.getEmail());
+        String role = authentication.getAuthorities().stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElse("USER");
+
+        String token = jwtUtil.generateToken(requestDto.getEmail(), role);
         return ResponseEntity.ok(new LoginResponseDto(token, requestDto.getEmail()));
     }
 }

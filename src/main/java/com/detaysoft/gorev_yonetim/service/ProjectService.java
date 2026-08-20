@@ -8,6 +8,7 @@ import java.util.List;
 public interface ProjectService {
     ProjectResponseDto createProject(ProjectRequestDto requestDto);
     List<ProjectResponseDto> getAllProjects();
+    List<ProjectResponseDto> getProjectsForCurrentUser();
     ProjectResponseDto getProjectById(Long id);
     ProjectResponseDto updateProject(Long id, ProjectRequestDto requestDto);
     void deleteProject(Long id);

@@ -19,6 +19,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import com.detaysoft.gorev_yonetim.security.SecurityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Slf4j
 @Service
@@ -71,6 +73,28 @@ public class TaskServiceImpl implements TaskService {
     public List<TaskResponseDto> getAllTasks() {
         log.info("Tüm görevler listeleniyor");
         return taskRepository.findAll()
+                .stream()
+                .map(this::toResponseDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<TaskResponseDto> getTasksForCurrentUser() {
+        String email = SecurityUtils.getCurrentUserEmail();
+        String role = SecurityContextHolder.getContext().getAuthentication()
+                .getAuthorities().stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElse("USER");
+
+        if (role.equals("ADMIN")) {
+            return taskRepository.findAll()
+                    .stream()
+                    .map(this::toResponseDto)
+                    .collect(Collectors.toList());
+        }
+
+        return taskRepository.findTasksByUserEmail(email)
                 .stream()
                 .map(this::toResponseDto)
                 .collect(Collectors.toList());

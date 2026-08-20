@@ -8,6 +8,11 @@ import com.detaysoft.gorev_yonetim.repository.ProjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
+import com.detaysoft.gorev_yonetim.security.SecurityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.detaysoft.gorev_yonetim.repository.ProjectMemberRepository;
+import com.detaysoft.gorev_yonetim.repository.UserRepository;
+import com.detaysoft.gorev_yonetim.entity.ProjectMember;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,6 +23,8 @@ import java.util.stream.Collectors;
 public class ProjectServiceImpl implements ProjectService {
 
     private final ProjectRepository projectRepository;
+    private final ProjectMemberRepository projectMemberRepository;
+    private final UserRepository userRepository;
 
     @Override
     public ProjectResponseDto createProject(ProjectRequestDto requestDto) {
@@ -26,6 +33,16 @@ public class ProjectServiceImpl implements ProjectService {
         project.setName(requestDto.getName());
         project.setDescription(requestDto.getDescription());
         Project savedProject = projectRepository.save(project);
+
+        // Projeyi oluşturan kişiyi otomatik üye ekle
+        String email = SecurityUtils.getCurrentUserEmail();
+        userRepository.findByEmail(email).ifPresent(user -> {
+            ProjectMember member = new ProjectMember();
+            member.setProject(savedProject);
+            member.setUser(user);
+            projectMemberRepository.save(member);
+        });
+
         log.info("Proje başarıyla oluşturuldu. ID: {}", savedProject.getId());
         return toResponseDto(savedProject);
     }
@@ -33,6 +50,29 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ProjectResponseDto> getAllProjects() {
         return projectRepository.findAll()
+                .stream()
+                .map(this::toResponseDto)
+                .collect(Collectors.toList());
+    }
+
+
+    @Override
+    public List<ProjectResponseDto> getProjectsForCurrentUser() {
+        String email = SecurityUtils.getCurrentUserEmail();
+        String role = SecurityContextHolder.getContext().getAuthentication()
+                .getAuthorities().stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElse("USER");
+
+        if (role.equals("ADMIN")) {
+            return projectRepository.findAll()
+                    .stream()
+                    .map(this::toResponseDto)
+                    .collect(Collectors.toList());
+        }
+
+        return projectRepository.findProjectsByUserEmail(email)
                 .stream()
                 .map(this::toResponseDto)
                 .collect(Collectors.toList());

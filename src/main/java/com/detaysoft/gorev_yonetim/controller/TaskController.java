@@ -31,8 +31,7 @@ public class TaskController {
 
     @GetMapping
     public ResponseEntity<List<TaskResponseDto>> getAllTasks() {
-
-        return ResponseEntity.ok(taskService.getAllTasks());
+        return ResponseEntity.ok(taskService.getTasksForCurrentUser());
     }
 
     @GetMapping("/pageable")
